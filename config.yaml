@@ -1,0 +1,114 @@
+# TDRC-SNN Project Configuration File
+# Contains hyperparameter settings for all experiments
+
+# ====================================================================
+# Basic Experiment Parameters
+# ====================================================================
+simulation:
+  n_neurons: 200             # Number of neurons in the reservoir
+  sim_time: 1000             # Total simulation time (ms)
+  dt: 0.1                    # Simulation time step (ms)
+  random_seed: 42            # Random seed for reproducibility
+
+# ====================================================================
+# Reservoir Parameters
+# ====================================================================
+reservoir:
+  connectivity: 0.1          # Network connection sparsity
+  J_scale: 15.0              # Scaling factor for internal connection weights
+  W_in_scale: 1.268961e+09   # Scaling factor for input weights (optimized value)
+
+# ====================================================================
+# Time-Delayed Readout Parameters (TDRC)
+# ====================================================================
+tdrc:
+  use_time_delay: True       # Whether to use time-delay readout layer
+  n_lags: 5                  # Number of delays d per neuron (including current time)
+  tau_ms: 10.0               # Delay step size (ms), recommended to scan between 0.1~5.0
+  lag_mode: "uniform"        # "uniform" or "random"
+  random_lag_low: 1          # Minimum order for random delays
+  random_lag_high: 8         # Maximum order for random delays (inclusive)
+
+# ====================================================================
+# Training Parameters
+# ====================================================================
+training:
+  regularization_alpha: 1.0e-4  # L2 regularization strength
+  train_start_ms: 100        # Training window start time (ms)
+  train_end_ms: 500          # Training window end time (ms)
+  test_start_ms: 620         # Test window start time (ms)
+  test_duration_ms: 380      # Test window duration (ms)
+
+# ====================================================================
+# Input Signal Parameters
+# ====================================================================
+input_signal:
+  train_pulse_start: 100     # Training pulse start time (ms)
+  train_pulse_end: 120       # Training pulse end time (ms)
+  test_pulse_start: 600      # Test pulse start time (ms)
+  test_pulse_end: 620        # Test pulse end time (ms)
+  
+# Target signal frequencies
+target_signal:
+  freq1: 5                   # First frequency (Hz)
+  freq2: 20                  # Second frequency (Hz)
+
+# ====================================================================
+# Scan Experiment Parameters
+# ====================================================================
+scans:
+  # W_in_scale scan parameters
+  w_in_scale:
+    perform_search: false    # Whether to perform W_in_scale search
+    search_range:
+      log_start: 6           # 10^6
+      log_end: 11            # 10^11
+      num_points: 30         # Number of search points
+  
+  # Saturation scan parameters
+  saturation:
+    run_scan: false          # Whether to run saturation scan
+    scan_range:
+      start: 1.0e4           # Start value
+      end: 1.0e5             # End value
+      num_points: 20         # Number of scan points
+  
+  # TAU_MS scan parameters
+  tau_ms:
+    values: [0.1, 0.2, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0]  # TAU_MS values to scan
+  
+  # 2D grid scan parameters
+  grid_2d:
+    tau_ms_values: [0.1, 0.5, 1.0, 2.0, 5.0, 10.0]  # TAU_MS scan range
+    # tau_ms_values: [0.1, 1.0, 5.0, 10.0, 20.0, 50.0, 100.0]
+    n_lags_values: [1, 3, 5, 7, 10]           # N_LAGS scan range
+
+# ====================================================================
+# Violin Plot Mode (Multi-seed Distribution Comparison)
+# ====================================================================
+violin_mode:
+  enabled: False             # Whether to enable violin plot mode
+  num_seeds: 20              # Number of random seeds per parameter group
+  # Parameter combination list: each group contains n_neurons and n_lags, D_eff = n_neurons * n_lags
+  # Default 5 groups maintain D_eff = 200
+  groups:
+    - n_neurons: 200
+      n_lags: 1
+    - n_neurons: 100
+      n_lags: 2
+    - n_neurons: 50
+      n_lags: 4
+    - n_neurons: 40
+      n_lags: 5
+    - n_neurons: 25
+      n_lags: 8
+
+# ====================================================================
+# Plotting Parameters
+# ====================================================================
+plotting:
+  dpi: 300                   # Image resolution
+  figure_format: "png"       # Image format
+  show_plots: true           # Whether to display plots
+  save_plots: true           # Whether to save plots
+
